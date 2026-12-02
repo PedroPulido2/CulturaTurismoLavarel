@@ -38,6 +38,7 @@ class Guia extends Model
         'id_disponibilidad',
         'descripcion',
         'id_tipo_publico',
+        'genero',
     ];
 
     public function especialidad()

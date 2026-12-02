@@ -35,13 +35,14 @@ class GuiaController extends Controller
         $query = Guia::select([
             'id_guia', 'nombre', 'num_tarjeta_profesional', 'rnt', 'celular', 'correo',
             'idiomas', 'asociacion', 'principales_atractivos', 'descripcion',
-            'is_visible', 'id_especialidad',
+            'is_visible', 'id_especialidad', 'genero',
         ])
             ->where('is_visible', true)
             ->with(['especialidad:id_especialidad,nombre']);
 
         $this->aplicarBusqueda($query, $request, ['nombre', 'idiomas', 'principales_atractivos', 'descripcion']);
         $this->aplicarFiltroExacto($query, $request, 'id_especialidad', 'id_especialidad');
+        $this->aplicarFiltroExacto($query, $request, 'genero', 'genero');
         $this->aplicarFiltroExacto($query, $request, 'id_disponibilidad', 'id_disponibilidad');
         $this->aplicarFiltroExacto($query, $request, 'id_tipo_publico', 'id_tipo_publico');
 
@@ -69,6 +70,7 @@ class GuiaController extends Controller
             'id_guia', 'nombre', 'n_cedula', 'rnt', 'celular', 'correo',
             'num_tarjeta_profesional', 'idiomas', 'asociacion',
             'principales_atractivos', 'descripcion', 'is_visible', 'id_especialidad',
+            'genero',
         ])->with(['especialidad:id_especialidad,nombre']);
 
         if ($request->has('is_visible')) {
@@ -79,6 +81,7 @@ class GuiaController extends Controller
         $this->aplicarFiltroExacto($query, $request, 'id_especialidad', 'id_especialidad');
         $this->aplicarFiltroExacto($query, $request, 'id_disponibilidad', 'id_disponibilidad');
         $this->aplicarFiltroExacto($query, $request, 'id_tipo_publico', 'id_tipo_publico');
+        $this->aplicarFiltroExacto($query, $request, 'genero', 'genero');
 
         $paginator = $query->paginate($perPage);
 
@@ -124,6 +127,7 @@ class GuiaController extends Controller
             'id_disponibilidad' => ['required', 'integer', Rule::exists(Disponibilidad::class, 'id_disponibilidad')],
             'descripcion' => 'nullable|string|max:255',
             'id_tipo_publico' => ['required', 'integer', Rule::exists(TipoPublico::class, 'id_tipo_publico')],
+            'genero' => ['required', 'string', 'max:50', Rule::in(['Masculino', 'Femenino'])],
         ], [
             'n_cedula.unique' => 'Ya existe un guía registrado con este número de cédula.',
             'correo.unique' => 'Este correo electrónico ya está en uso por otro guía.',
@@ -150,6 +154,7 @@ class GuiaController extends Controller
                 'id_disponibilidad',
                 'descripcion',
                 'id_tipo_publico',
+                'genero',
             ]);
 
             if ($request->has('is_visible')) {
@@ -202,6 +207,7 @@ class GuiaController extends Controller
             'id_disponibilidad' => ['sometimes', 'integer', Rule::exists(Disponibilidad::class, 'id_disponibilidad')],
             'descripcion' => 'nullable|string|max:255',
             'id_tipo_publico' => ['sometimes', 'integer', Rule::exists(TipoPublico::class, 'id_tipo_publico')],
+            'genero' => ['sometimes', 'string', 'max:50', Rule::in(['Masculino', 'Femenino'])],
         ], [
             'n_cedula.unique' => 'El número de cédula ya está ocupado por otro guía.',
             'correo.unique' => 'El correo ya está en uso por otro guía.',
@@ -227,6 +233,7 @@ class GuiaController extends Controller
                 'id_disponibilidad',
                 'descripcion',
                 'id_tipo_publico',
+                'genero',
             ]);
 
             if ($request->has('is_visible')) {

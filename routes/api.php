@@ -155,17 +155,17 @@ Route::get('/redes-sociales', [PrestadoresPublicoController::class, 'getRedesSoc
 
 // ==========================================
 // GESTOR DE ARCHIVOS (raíz storage/app/private/archivos + carpetas anidadas)
-// Solo usuarios logueados (auth.jwt): el front sube con multipart/form-data
-// y descarga por estas rutas, sin URLs públicas.
+// Lectura pública: GET /archivos, GET /carpetas y GET /archivos/{nombre}/descargar no piden token.
+// Escritura con auth.jwt: POST/DELETE de archivos y POST/PUT/DELETE de carpetas.
 // Archivos: ?carpeta= ruta ('' = raíz, compatible con lo anterior).
 // Carpetas: CRUD anidado, borrado solo si vacía.
 // ==========================================
-Route::get('/archivos', [ArchivoController::class, 'index'])->middleware('auth.jwt');
+Route::get('/archivos', [ArchivoController::class, 'index']);
 Route::post('/archivos', [ArchivoController::class, 'store'])->middleware('auth.jwt');
-Route::get('/archivos/{nombre}/descargar', [ArchivoController::class, 'descargar'])->middleware('auth.jwt')->where('nombre', '[^/]+');
+Route::get('/archivos/{nombre}/descargar', [ArchivoController::class, 'descargar'])->where('nombre', '[^/]+');
 Route::delete('/archivos/{nombre}', [ArchivoController::class, 'destroy'])->middleware('auth.jwt')->where('nombre', '[^/]+');
 
-Route::get('/carpetas', [CarpetaController::class, 'index'])->middleware('auth.jwt');
+Route::get('/carpetas', [CarpetaController::class, 'index']);
 Route::post('/carpetas', [CarpetaController::class, 'store'])->middleware('auth.jwt');
 Route::put('/carpetas/{ruta}', [CarpetaController::class, 'update'])->middleware('auth.jwt')->where('ruta', '.+');
 Route::delete('/carpetas/{ruta}', [CarpetaController::class, 'destroy'])->middleware('auth.jwt')->where('ruta', '.+');

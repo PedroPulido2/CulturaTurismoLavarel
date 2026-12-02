@@ -17,10 +17,16 @@ class ArchivoManagerTest extends TestCase
 
     public function test_rutas_exigen_token(): void
     {
-        $this->getJson('/api/archivos')->assertStatus(401);
         $this->postJson('/api/archivos', [])->assertStatus(401);
-        $this->getJson('/api/archivos/cualquiera.pdf/descargar')->assertStatus(401);
         $this->deleteJson('/api/archivos/cualquiera.pdf')->assertStatus(401);
+    }
+
+    public function test_lectura_publica_carpetas_y_descarga(): void
+    {
+        $this->getJson('/api/carpetas')->assertOk();
+        $this->getJson('/api/archivos')->assertOk();
+        $this->getJson('/api/archivos?search=acta&per_page=15')->assertOk();
+        $this->getJson('/api/archivos/cualquiera.pdf/descargar')->assertStatus(404);
     }
 
     public function test_flujo_subir_listar_descargar_eliminar(): void

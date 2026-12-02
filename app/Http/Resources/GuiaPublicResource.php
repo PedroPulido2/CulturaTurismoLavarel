@@ -26,6 +26,7 @@ class GuiaPublicResource extends JsonResource
             'descripcion' => $this->descripcion,
             'id_especialidad' => $this->id_especialidad,
             'especialidad' => $this->whenLoaded('especialidad', fn () => $this->especialidad?->nombre),
+            'genero' => $this->genero,
         ];
     }
 }
