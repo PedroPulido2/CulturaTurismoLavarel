@@ -9,11 +9,11 @@ BRANCH="${2:-main}"
 
 export DEBIAN_FRONTEND=noninteractive
 
-echo "==> 1/8 Repositorios PHP 8.4 y Node 20"
+echo "==> 1/8 Repositorios PHP 8.4 y Node 22"
 apt-get update
 apt-get install -y --no-install-recommends software-properties-common curl ca-certificates lsb-release
 add-apt-repository -y ppa:ondrej/php
-curl -fsSL https://deb.nodesource.com/setup_20.x | bash -
+curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
 
 echo "==> 2/8 Apache + PHP 8.4 + extensiones Laravel 12/pgsql"
 apt-get update
@@ -23,7 +23,7 @@ apt-get install -y --no-install-recommends \
   php8.4-zip php8.4-gd php8.4-intl php8.4-bcmath php8.4-pgsql php8.4-exif php8.4-opcache \
   libapache2-mod-php8.4 \
   git unzip nodejs
-a2enmod rewrite headers
+a2enmod rewrite headers proxy proxy_http
 
 echo "==> 3/8 Composer"
 if ! command -v composer >/dev/null 2>&1; then
@@ -82,12 +82,12 @@ chmod 644 /etc/cron.d/cultura-turismo
 systemctl daemon-reload
 systemctl enable --now cultura-turismo-queue
 
-echo "==> 10/10 Front SPA (Vite/React, mismo dominio)"
+echo "==> 10/10 Front Next.js (mismo dominio, reverse proxy a :3000)"
 if [ -z "${FRONT_REPO:-}" ]; then
   echo "FRONT_REPO vacío: se omite el front (solo back + /api). '/' muestra la vista welcome hasta desplegar el front."
 else
   FRONT_BRANCH="${FRONT_BRANCH:-main}"
-  FRONT_SRC="${FRONT_SRC:-${APP_DIR}-front-src}"
+  FRONT_SRC="${FRONT_SRC:-${APP_DIR}-front}"
   if [ -d "$FRONT_SRC/.git" ]; then
     git -C "$FRONT_SRC" fetch origin
     git -C "$FRONT_SRC" checkout "$FRONT_BRANCH"
@@ -96,12 +96,20 @@ else
     git clone --branch "$FRONT_BRANCH" "$FRONT_REPO" "$FRONT_SRC"
   fi
   cd "$FRONT_SRC"
-  npm install --ignore-scripts
-  npm run build
-  # Vite (base '/'): dist trae index.html + assets/. Se copia al public/
-  # del back; las exclusiones del .htaccess separan /api, /storage y /build.
-  cp -r "$FRONT_SRC/dist/." "$APP_DIR/public/"
-  chown -R www-data:www-data "$APP_DIR/public"
+  if [ -f package-lock.json ]; then npm ci --ignore-scripts; else npm install --ignore-scripts; fi
+  # NEXT_PUBLIC_API_URL es build-time: /api = mismo origen, sin CORS.
+  # Si cambia, hay que reconstruir el front.
+  NEXT_PUBLIC_API_URL=/api npm run build
+  # Layout output:standalone: el server corre desde .next/standalone con
+  # public/ y .next/static copiados dentro (igual que el Dockerfile).
+  mkdir -p .next/standalone/public .next/standalone/.next
+  cp -r public/. .next/standalone/public/ 2>/dev/null || true
+  cp -r .next/static/. .next/standalone/.next/static/ 2>/dev/null || true
+  chown -R www-data:www-data "$FRONT_SRC"
+  sed "s#__FRONT_SRC__#$FRONT_SRC#g" "$APP_DIR/deploy/systemd/cultura-turismo-front.service" > /etc/systemd/system/cultura-turismo-front.service
+  systemctl daemon-reload
+  systemctl enable cultura-turismo-front
+  systemctl restart cultura-turismo-front
   cd "$APP_DIR"
 fi
 

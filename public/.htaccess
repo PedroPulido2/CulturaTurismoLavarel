@@ -18,21 +18,6 @@
     RewriteCond %{REQUEST_URI} (.+)/$
     RewriteRule ^ %1 [L,R=301]
 
-    # SPA del front (Vite/React) en el mismo dominio:
-    # /api/*, /storage/*, /build/*, /sanctum/* y /up van a Laravel;
-    # el resto no-archivo lo sirve el index.html del front
-    # (su build se copia a public/ en el deploy). El guard de
-    # /index.html evita reescritura infinita si el front aún no existe.
-    RewriteCond %{REQUEST_URI} !^/index\.html$
-    RewriteCond %{REQUEST_FILENAME} !-d
-    RewriteCond %{REQUEST_FILENAME} !-f
-    RewriteCond %{REQUEST_URI} !^/api/
-    RewriteCond %{REQUEST_URI} !^/storage/
-    RewriteCond %{REQUEST_URI} !^/build/
-    RewriteCond %{REQUEST_URI} !^/sanctum/
-    RewriteCond %{REQUEST_URI} !^/up
-    RewriteRule ^ index.html [L]
-
     # Send Requests To Front Controller...
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteCond %{REQUEST_FILENAME} !-f

@@ -1,0 +1,18 @@
+[Unit]
+Description=Cultura Turismo front Next.js (standalone)
+After=network.target
+
+[Service]
+User=www-data
+Group=www-data
+Restart=always
+RestartSec=5
+WorkingDirectory=__FRONT_SRC__/.next/standalone
+Environment=PORT=3000
+Environment=HOSTNAME=127.0.0.1
+ExecStart=/usr/bin/node server.js
+StandardOutput=append:/var/log/cultura-turismo-front.log
+StandardError=append:/var/log/cultura-turismo-front.log
+
+[Install]
+WantedBy=multi-user.target
