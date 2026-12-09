@@ -11,6 +11,8 @@ use App\Http\Middleware\EnsureSuperAdmin;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Exceptions\PostTooLargeException;
+use Illuminate\Http\Request;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -32,7 +34,19 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        //
+        // POST supera post_max_size: PHP vacía $_FILES y Laravel lanza
+        // PostTooLargeException antes de llegar a ArchivoController.
+        // Devolver JSON claro en vez de "The POST data is too large.".
+        $exceptions->render(function (PostTooLargeException $e, Request $request) {
+            if ($request->is('api/*')) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'No se pudo subir: el archivo supera el límite del servidor (máximo 2 GB).',
+                ], 413);
+            }
+
+            return null;
+        });
     })
     ->withCommands([
         MigrarDriveALocal::class,

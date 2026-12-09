@@ -23,7 +23,7 @@ class ArchivoStorageService
      */
     public const EXTENSIONES = [
         'jpg', 'jpeg', 'png', 'webp',
-        'pdf', 'doc', 'docx', 'xls', 'xlsx',
+        'pdf', 'doc', 'docx', 'xls', 'xlsx', 'csv', 'txt', 'pptx',
         'mp4', 'mov', 'avi',
     ];
 
@@ -240,8 +240,15 @@ class ArchivoStorageService
             Storage::disk('local')->makeDirectory($destino);
         }
 
-        $nombre = Str::slug(pathinfo($base ?? $archivo->getClientOriginalName(), PATHINFO_FILENAME) ?: 'archivo')
-            .'_'.(string) Str::uuid().'.'.$extension;
+        $baseSlug = Str::slug(pathinfo($base ?? $archivo->getClientOriginalName(), PATHINFO_FILENAME) ?: 'archivo') ?: 'archivo';
+
+        $nombre = $baseSlug.'.'.$extension;
+        $contador = 1;
+
+        while (Storage::disk('local')->exists($destino.'/'.$nombre)) {
+            $nombre = $baseSlug.'-'.$contador.'.'.$extension;
+            $contador++;
+        }
 
         Storage::disk('local')->putFileAs($destino, $archivo, $nombre);
 

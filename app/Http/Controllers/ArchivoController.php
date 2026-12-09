@@ -14,7 +14,7 @@ class ArchivoController extends Controller
      * Fotos, documentos y video. 2 GB en KB para videos en buena resolución.
      * Debe ir acorde al php.ini de producción (upload 2050M / post 2070M).
      */
-    private const MIMES = 'jpg,jpeg,png,webp,pdf,doc,docx,xls,xlsx,mp4,mov,avi';
+    private const MIMES = 'jpg,jpeg,png,webp,pdf,doc,docx,xls,xlsx,csv,txt,pptx,mp4,mov,avi';
 
     private const MAX_KB = 2097152;
 
@@ -82,6 +82,7 @@ class ArchivoController extends Controller
         if ($validator->fails()) {
             return response()->json([
                 'success' => false,
+                'message' => $validator->errors()->first(),
                 'errors' => $validator->errors(),
             ], 422);
         }
