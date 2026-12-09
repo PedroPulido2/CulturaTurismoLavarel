@@ -182,11 +182,11 @@ class EventoController extends Controller
             'latitud' => 'nullable|numeric',
             'longitud' => 'nullable|numeric',
             'fotos' => 'sometimes|array', // Galería del evento
-            'fotos.*' => 'image|mimes:jpeg,png,jpg,webp|max:5120',
+            'fotos.*' => 'image|mimes:jpeg,png,jpg,webp|max:10240',
         ]);
 
         if ($validador->fails()) {
-            return response()->json(['success' => false, 'errors' => $validador->errors()], 400);
+            return response()->json(['success' => false, 'message' => $validador->errors()->first(), 'errors' => $validador->errors()], 400);
         }
 
         try {
@@ -297,14 +297,14 @@ class EventoController extends Controller
             'cancelado' => 'nullable|boolean',
             'motivo_cancelacion' => 'nullable|string',
             'nuevas_fotos' => 'sometimes|array', // Nuevas fotos para la galería
-            'nuevas_fotos.*' => 'image|mimes:jpeg,png,jpg|max:5120',
+            'nuevas_fotos.*' => 'image|mimes:jpeg,png,jpg,webp|max:10240',
             'fotos_a_eliminar' => 'sometimes|array', // IDs de fotos de la galería a borrar
             'fotos_a_eliminar.*' => 'integer',
             'id_foto_portada' => 'nullable|integer', // ID de foto existente que será la portada
         ]);
 
         if ($validador->fails()) {
-            return response()->json(['success' => false, 'errors' => $validador->errors()], 400);
+            return response()->json(['success' => false, 'message' => $validador->errors()->first(), 'errors' => $validador->errors()], 400);
         }
 
         // La portada debe ser una foto existente de este evento y no puede
@@ -436,7 +436,7 @@ class EventoController extends Controller
         ]);
 
         if ($validador->fails()) {
-            return response()->json(['success' => false, 'errors' => $validador->errors()], 400);
+            return response()->json(['success' => false, 'message' => $validador->errors()->first(), 'errors' => $validador->errors()], 400);
         }
 
         try {
@@ -474,7 +474,7 @@ class EventoController extends Controller
         ]);
 
         if ($validador->fails()) {
-            return response()->json(['success' => false, 'errors' => $validador->errors()], 400);
+            return response()->json(['success' => false, 'message' => $validador->errors()->first(), 'errors' => $validador->errors()], 400);
         }
 
         $evento->cancelado = $request->cancelado;

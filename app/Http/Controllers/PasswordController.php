@@ -28,7 +28,7 @@ class PasswordController extends Controller
         ]);
 
         if ($validador->fails()) {
-            return response()->json(['success' => false, 'errors' => $validador->errors()], 400);
+            return response()->json(['success' => false, 'message' => $validador->errors()->first(), 'errors' => $validador->errors()], 400);
         }
 
         $usuario = $this->buscarPorToken($request->token);
@@ -78,7 +78,7 @@ class PasswordController extends Controller
         ]);
 
         if ($validador->fails()) {
-            return response()->json(['success' => false, 'errors' => $validador->errors()], 400);
+            return response()->json(['success' => false, 'message' => $validador->errors()->first(), 'errors' => $validador->errors()], 400);
         }
 
         $usuario = Usuario::where('correo', $request->correo)->first();
@@ -116,7 +116,7 @@ class PasswordController extends Controller
         ]);
 
         if ($validador->fails()) {
-            return response()->json(['success' => false, 'errors' => $validador->errors()], 400);
+            return response()->json(['success' => false, 'message' => $validador->errors()->first(), 'errors' => $validador->errors()], 400);
         }
 
         $usuario = $this->buscarPorToken($request->token);
@@ -166,7 +166,7 @@ class PasswordController extends Controller
         ]);
 
         if ($validador->fails()) {
-            return response()->json(['success' => false, 'errors' => $validador->errors()], 400);
+            return response()->json(['success' => false, 'message' => $validador->errors()->first(), 'errors' => $validador->errors()], 400);
         }
 
         $usuario = Usuario::where('correo', $request->correo)->first();
@@ -210,7 +210,7 @@ class PasswordController extends Controller
         ]);
 
         if ($validador->fails()) {
-            return response()->json(['success' => false, 'errors' => $validador->errors()], 400);
+            return response()->json(['success' => false, 'message' => $validador->errors()->first(), 'errors' => $validador->errors()], 400);
         }
 
         $idUsuario = $request->attributes->get('auth_user_id');

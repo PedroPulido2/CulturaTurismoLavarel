@@ -1,0 +1,16 @@
+[Unit]
+Description=Cultura Turismo queue worker (database)
+After=network.target
+
+[Service]
+User=www-data
+Group=www-data
+Restart=always
+RestartSec=5
+WorkingDirectory=__APP_DIR__
+ExecStart=/usr/bin/php __APP_DIR__/artisan queue:work database --sleep=3 --tries=3 --timeout=1700 --max-jobs=1000
+StandardOutput=append:/var/log/cultura-turismo-queue.log
+StandardError=append:/var/log/cultura-turismo-queue.log
+
+[Install]
+WantedBy=multi-user.target

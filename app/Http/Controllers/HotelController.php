@@ -159,7 +159,7 @@ class HotelController extends Controller
         ]);
 
         if ($validador->fails()) {
-            return response()->json(['success' => false, 'errors' => $validador->errors()], 400);
+            return response()->json(['success' => false, 'message' => $validador->errors()->first(), 'errors' => $validador->errors()], 400);
         }
 
         try {
@@ -214,11 +214,11 @@ class HotelController extends Controller
 
             // Fotos
             'fotos' => 'sometimes|array',
-            'fotos.*' => 'image|mimes:jpeg,png,jpg,webp|max:5120',
+            'fotos.*' => 'image|mimes:jpeg,png,jpg,webp|max:10240',
         ], $this->reglasRedesSociales()));
 
         if ($validador->fails()) {
-            return response()->json(['success' => false, 'errors' => $validador->errors()], 400);
+            return response()->json(['success' => false, 'message' => $validador->errors()->first(), 'errors' => $validador->errors()], 400);
         }
 
         $fotosGuardadas = [];
@@ -346,14 +346,14 @@ class HotelController extends Controller
 
             // Fotos
             'nuevas_fotos' => 'sometimes|array',
-            'nuevas_fotos.*' => 'image|mimes:jpeg,png,jpg,webp|max:5120',
+            'nuevas_fotos.*' => 'image|mimes:jpeg,png,jpg,webp|max:10240',
             'fotos_a_eliminar' => 'sometimes|array',
             'fotos_a_eliminar.*' => 'integer',
             'id_foto_portada' => 'nullable|integer', // ID de foto existente que será la portada
         ], $this->reglasRedesSociales()));
 
         if ($validador->fails()) {
-            return response()->json(['success' => false, 'errors' => $validador->errors()], 400);
+            return response()->json(['success' => false, 'message' => $validador->errors()->first(), 'errors' => $validador->errors()], 400);
         }
 
         // La portada debe ser una foto existente de este hotel y no puede

@@ -65,6 +65,7 @@ php artisan storage:link || true
 echo "==> 7/8 Migraciones stock + cache"
 php artisan migrate --force
 php artisan optimize
+php artisan queue:restart || true
 
 echo "==> 8/8 Apache vhost"
 cp deploy/apache/cultura-turismo.conf /etc/apache2/sites-available/cultura-turismo.conf
@@ -73,5 +74,12 @@ a2ensite cultura-turismo
 a2dissite 000-default || true
 apache2ctl configtest
 systemctl reload apache2
+
+echo "==> 9/9 Queue worker + scheduler"
+sed "s#__APP_DIR__#$APP_DIR#g" deploy/systemd/cultura-turismo-queue.service > /etc/systemd/system/cultura-turismo-queue.service
+sed "s#__APP_DIR__#$APP_DIR#g" deploy/cron/cultura-turismo > /etc/cron.d/cultura-turismo
+chmod 644 /etc/cron.d/cultura-turismo
+systemctl daemon-reload
+systemctl enable --now cultura-turismo-queue
 
 echo "Listo. Verifica con: curl -I http://localhost/api/prestadores-turisticos y docs/DESPLIEGUE-APACHE-UBUNTU-24.04.md"

@@ -172,14 +172,14 @@ class ServicioCulturalController extends Controller
             'reconocimientos' => 'nullable|string',
             'is_visible' => 'nullable|boolean',
             'fotos' => 'sometimes|array',
-            'fotos.*' => 'image|mimes:jpeg,png,jpg,webp|max:5120',
+            'fotos.*' => 'image|mimes:jpeg,png,jpg,webp|max:10240',
         ], [
             'correo.unique' => 'Este correo electrónico ya está registrado en otro servicio cultural.',
             'nit.unique' => 'Este NIT ya está registrado en otro servicio cultural.',
         ]);
 
         if ($validador->fails()) {
-            return response()->json(['success' => false, 'errors' => $validador->errors()], 400);
+            return response()->json(['success' => false, 'message' => $validador->errors()->first(), 'errors' => $validador->errors()], 400);
         }
 
         try {
@@ -275,7 +275,7 @@ class ServicioCulturalController extends Controller
             'reconocimientos' => 'nullable|string',
             'is_visible' => 'nullable|boolean',
             'nuevas_fotos' => 'sometimes|array',
-            'nuevas_fotos.*' => 'image|mimes:jpeg,png,jpg,webp|max:5120',
+            'nuevas_fotos.*' => 'image|mimes:jpeg,png,jpg,webp|max:10240',
             'fotos_a_eliminar' => 'sometimes|array',
             'fotos_a_eliminar.*' => 'integer',
             'id_foto_portada' => 'nullable|integer', // ID de foto existente que será la portada
@@ -285,7 +285,7 @@ class ServicioCulturalController extends Controller
         ]);
 
         if ($validador->fails()) {
-            return response()->json(['success' => false, 'errors' => $validador->errors()], 400);
+            return response()->json(['success' => false, 'message' => $validador->errors()->first(), 'errors' => $validador->errors()], 400);
         }
 
         // La portada debe ser una foto existente de este servicio y no puede
@@ -402,7 +402,7 @@ class ServicioCulturalController extends Controller
         ]);
 
         if ($validador->fails()) {
-            return response()->json(['success' => false, 'errors' => $validador->errors()], 400);
+            return response()->json(['success' => false, 'message' => $validador->errors()->first(), 'errors' => $validador->errors()], 400);
         }
 
         try {
@@ -491,7 +491,7 @@ class ServicioCulturalController extends Controller
                 'nombre' => 'required|string|max:80',
             ]);
             if ($validador->fails()) {
-                return response()->json(['success' => false, 'errors' => $validador->errors()], 400);
+                return response()->json(['success' => false, 'message' => $validador->errors()->first(), 'errors' => $validador->errors()], 400);
             }
             $area = AreaArtistica::create([
                 'nombre' => $request->nombre,
@@ -551,7 +551,7 @@ class ServicioCulturalController extends Controller
                 'nombre' => 'required|string|max:120',
             ]);
             if ($validador->fails()) {
-                return response()->json(['success' => false, 'errors' => $validador->errors()], 400);
+                return response()->json(['success' => false, 'message' => $validador->errors()->first(), 'errors' => $validador->errors()], 400);
             }
             $tipo = TipoServicio::create([
                 'nombre' => $request->nombre,
@@ -611,7 +611,7 @@ class ServicioCulturalController extends Controller
                 'nombre' => 'required|string|max:45',
             ]);
             if ($validador->fails()) {
-                return response()->json(['success' => false, 'errors' => $validador->errors()], 400);
+                return response()->json(['success' => false, 'message' => $validador->errors()->first(), 'errors' => $validador->errors()], 400);
             }
             $publico = PublicoDirigido::create([
                 'nombre' => $request->nombre,

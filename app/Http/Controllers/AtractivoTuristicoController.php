@@ -125,11 +125,11 @@ class AtractivoTuristicoController extends Controller
             'latitud' => 'nullable|numeric',
             'longitud' => 'nullable|numeric',
             'fotos' => 'array', // Esperamos un arreglo de imágenes
-            'fotos.*' => 'image|mimes:jpeg,png,jpg,webp|max:5120', // Máximo 5MB por foto
+            'fotos.*' => 'image|mimes:jpeg,png,jpg,webp|max:10240', // Máximo 10 MB por foto
         ], $this->reglasRedesSociales()));
 
         if ($validador->fails()) {
-            return response()->json(['success' => false, 'errors' => $validador->errors()], 400);
+            return response()->json(['success' => false, 'message' => $validador->errors()->first(), 'errors' => $validador->errors()], 400);
         }
 
         try {
@@ -231,14 +231,14 @@ class AtractivoTuristicoController extends Controller
             'latitud' => 'nullable|numeric',
             'longitud' => 'nullable|numeric',
             'nuevas_fotos' => 'sometimes|array',
-            'nuevas_fotos.*' => 'image|mimes:jpeg,png,jpg|max:5120',
+            'nuevas_fotos.*' => 'image|mimes:jpeg,png,jpg,webp|max:10240',
             'fotos_a_eliminar' => 'sometimes|array', // Array con los IDs de las fotos a borrar
             'fotos_a_eliminar.*' => 'integer',
             'id_foto_portada' => 'nullable|integer', // ID de foto existente que será la portada
         ], $this->reglasRedesSociales()));
 
         if ($validador->fails()) {
-            return response()->json(['success' => false, 'errors' => $validador->errors()], 400);
+            return response()->json(['success' => false, 'message' => $validador->errors()->first(), 'errors' => $validador->errors()], 400);
         }
 
         // La portada debe ser una foto existente de este atractivo y no puede
@@ -368,7 +368,7 @@ class AtractivoTuristicoController extends Controller
         ]);
 
         if ($validador->fails()) {
-            return response()->json(['success' => false, 'errors' => $validador->errors()], 400);
+            return response()->json(['success' => false, 'message' => $validador->errors()->first(), 'errors' => $validador->errors()], 400);
         }
 
         try {

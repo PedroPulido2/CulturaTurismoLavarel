@@ -84,7 +84,7 @@ class UserController extends Controller
             'fecha_nacimiento' => 'required|date',
             'genero' => 'required|string|max:50',
             'telefono' => 'required|integer',
-            'url_foto' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
+            'url_foto' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:10240',
             'id_rol' => ['sometimes', 'integer', Rule::exists(Rol::class, 'id_rol')],
         ];
 
@@ -101,7 +101,7 @@ class UserController extends Controller
         if ($validador->fails()) {
             return response()->json([
                 'success' => false,
-                'message' => 'Errores de validación',
+                'message' => $validador->errors()->first(),
                 'errors' => $validador->errors(),
             ], 400);
         }
@@ -237,7 +237,7 @@ class UserController extends Controller
             'fecha_nacimiento' => 'sometimes|date',
             'genero' => 'sometimes|string|max:50',
             'telefono' => 'sometimes|integer',
-            'url_foto' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
+            'url_foto' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:10240',
             'id_rol' => ['sometimes', 'integer', Rule::exists(Rol::class, 'id_rol')],
         ];
 
@@ -251,7 +251,7 @@ class UserController extends Controller
         if ($validador->fails()) {
             return response()->json([
                 'success' => false,
-                'message' => 'Errores de validación',
+                'message' => $validador->errors()->first(),
                 'errors' => $validador->errors(),
             ], 400);
         }
@@ -371,7 +371,7 @@ class UserController extends Controller
         ]);
 
         if ($validador->fails()) {
-            return response()->json(['success' => false, 'errors' => $validador->errors()], 400);
+            return response()->json(['success' => false, 'message' => $validador->errors()->first(), 'errors' => $validador->errors()], 400);
         }
 
         $otorgadoPor = $request->attributes->get('auth_user_id');

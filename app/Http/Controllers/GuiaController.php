@@ -134,7 +134,7 @@ class GuiaController extends Controller
         ]);
 
         if ($validador->fails()) {
-            return response()->json(['success' => false, 'errors' => $validador->errors()], 400);
+            return response()->json(['success' => false, 'message' => $validador->errors()->first(), 'errors' => $validador->errors()], 400);
         }
 
         try {
@@ -214,7 +214,7 @@ class GuiaController extends Controller
         ]);
 
         if ($validador->fails()) {
-            return response()->json(['success' => false, 'errors' => $validador->errors()], 400);
+            return response()->json(['success' => false, 'message' => $validador->errors()->first(), 'errors' => $validador->errors()], 400);
         }
 
         try {
@@ -292,7 +292,7 @@ class GuiaController extends Controller
         ]);
 
         if ($validador->fails()) {
-            return response()->json(['success' => false, 'errors' => $validador->errors()], 400);
+            return response()->json(['success' => false, 'message' => $validador->errors()->first(), 'errors' => $validador->errors()], 400);
         }
 
         try {
@@ -328,7 +328,7 @@ class GuiaController extends Controller
     {
         $validador = Validator::make($request->all(), ['nombre' => 'required|string|max:80']);
         if ($validador->fails()) {
-            return response()->json(['success' => false, 'errors' => $validador->errors()], 400);
+            return response()->json(['success' => false, 'message' => $validador->errors()->first(), 'errors' => $validador->errors()], 400);
         }
 
         try {
@@ -368,7 +368,7 @@ class GuiaController extends Controller
     {
         $validador = Validator::make($request->all(), ['nombre' => 'required|string|max:80']);
         if ($validador->fails()) {
-            return response()->json(['success' => false, 'errors' => $validador->errors()], 400);
+            return response()->json(['success' => false, 'message' => $validador->errors()->first(), 'errors' => $validador->errors()], 400);
         }
 
         try {
@@ -408,7 +408,7 @@ class GuiaController extends Controller
     {
         $validador = Validator::make($request->all(), ['nombre' => 'required|string|max:80']);
         if ($validador->fails()) {
-            return response()->json(['success' => false, 'errors' => $validador->errors()], 400);
+            return response()->json(['success' => false, 'message' => $validador->errors()->first(), 'errors' => $validador->errors()], 400);
         }
 
         try {
