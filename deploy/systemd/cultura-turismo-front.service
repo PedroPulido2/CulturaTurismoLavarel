@@ -10,6 +10,7 @@ RestartSec=5
 WorkingDirectory=__FRONT_SRC__/.next/standalone
 Environment=PORT=3000
 Environment=HOSTNAME=127.0.0.1
+Environment=NODE_ENV=production
 ExecStart=/usr/bin/node server.js
 StandardOutput=append:/var/log/cultura-turismo-front.log
 StandardError=append:/var/log/cultura-turismo-front.log
