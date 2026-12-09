@@ -19,6 +19,21 @@ Fuente de verdad del runtime Docker equivalente: `Dockerfile` (Stage 3).
 sudo bash deploy/deploy-ubuntu-24.04.sh /var/www/cultura-turismo main
 ```
 
+Con front (Vite/React, mismo dominio `https://turismo.sogamoso.org`):
+
+```bash
+sudo FRONT_REPO=https://github.com/<org>/<front>.git FRONT_BRANCH=main \
+  bash deploy/deploy-ubuntu-24.04.sh /var/www/cultura-turismo main
+```
+
+Sin `FRONT_REPO` se despliega solo el back (`/api` + welcome en `/`).
+Con `FRONT_REPO` se clona/actualiza el front, se corre su `npm run build`
+(base `/` por defecto) y se copia `dist/` al `public/` del back:
+`/` y las rutas SPA (`/activar-cuenta`, `/restablecer-password`, …)
+las sirve el `index.html` del front; `/api/*`, `/storage/*`, `/build/*`
+y `/up` siguen yendo a Laravel (ver `public/.htaccess`). El front debe
+llamar al API por rutas relativas (`/api/...`, mismo origen, sin CORS).
+
 El script instala dependencias, Composer, clona/actualiza el código,
 copia `deploy/php/99-cultura-turismo.ini`, instala vendors, genera el build,
 ajusta permisos, corre migraciones, publica el vhost y recarga Apache.
@@ -55,8 +70,11 @@ apache2ctl configtest
 php -v            # 8.4.x
 php -m | grep -Ei 'pgsql|gd|intl|bcmath|zip|exif|opcache'
 curl -I http://localhost/api/prestadores-turisticos
+curl -s http://localhost/ | head -c 200                    # index.html del front (o welcome si no hay front)
+curl -s http://localhost/activar-cuenta | head -c 200      # mismo index.html del front (fallback SPA)
+curl -I http://localhost/up                               # 200 del back (no lo captura el fallback)
 php artisan migrate --force --pretend
-ls -la public/build storage/app/public
+ls -la public/build storage/app/public public/assets public/index.html
 tail -f storage/logs/laravel.log /var/log/apache2/cultura-turismo-error.log
 ```
 
@@ -64,6 +82,8 @@ tail -f storage/logs/laravel.log /var/log/apache2/cultura-turismo-error.log
 
 - `404` en `/api/*`: falta `AllowOverride All` / `mod_rewrite` o
   `DocumentRoot` no apunta a `.../public`.
+- Ruta del front (`/activar-cuenta`) devuelve 404 de Laravel: no se copió
+  `dist/` a `public/` (revisa `FRONT_REPO`) o falta `AllowOverride All`.
 - `401` inesperado en gestor lectura: `GET /archivos`, `GET /carpetas` y
   `GET .../descargar` son públicos; el resto exige `auth.jwt`.
 - `413 / Uploaded file failed`: `php.ini` productivo no aplicado

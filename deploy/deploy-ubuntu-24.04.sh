@@ -82,4 +82,27 @@ chmod 644 /etc/cron.d/cultura-turismo
 systemctl daemon-reload
 systemctl enable --now cultura-turismo-queue
 
+echo "==> 10/10 Front SPA (Vite/React, mismo dominio)"
+if [ -z "${FRONT_REPO:-}" ]; then
+  echo "FRONT_REPO vacío: se omite el front (solo back + /api). '/' muestra la vista welcome hasta desplegar el front."
+else
+  FRONT_BRANCH="${FRONT_BRANCH:-main}"
+  FRONT_SRC="${FRONT_SRC:-${APP_DIR}-front-src}"
+  if [ -d "$FRONT_SRC/.git" ]; then
+    git -C "$FRONT_SRC" fetch origin
+    git -C "$FRONT_SRC" checkout "$FRONT_BRANCH"
+    git -C "$FRONT_SRC" pull --ff-only origin "$FRONT_BRANCH"
+  else
+    git clone --branch "$FRONT_BRANCH" "$FRONT_REPO" "$FRONT_SRC"
+  fi
+  cd "$FRONT_SRC"
+  npm install --ignore-scripts
+  npm run build
+  # Vite (base '/'): dist trae index.html + assets/. Se copia al public/
+  # del back; las exclusiones del .htaccess separan /api, /storage y /build.
+  cp -r "$FRONT_SRC/dist/." "$APP_DIR/public/"
+  chown -R www-data:www-data "$APP_DIR/public"
+  cd "$APP_DIR"
+fi
+
 echo "Listo. Verifica con: curl -I http://localhost/api/prestadores-turisticos y docs/DESPLIEGUE-APACHE-UBUNTU-24.04.md"
